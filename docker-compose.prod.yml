@@ -1,0 +1,12 @@
+# Added on top of docker-compose.yml on a public server: HTTPS in front, nothing else published.
+services:
+  web:
+    ports: !reset []
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { SITE_HOST: "${SITE_HOST:?set SITE_HOST in .env}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: { web: { condition: service_started } }
+volumes: { caddy: {} }

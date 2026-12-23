@@ -1,0 +1,42 @@
+# Only the web server is published. The API and database stay on the internal network.
+x-api: &api
+  build: ./backend
+  restart: unless-stopped
+  environment: &env
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DATABASE_URL: postgresql+psycopg://adslab:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/adslab
+    SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+    STORAGE_DIR: /data
+    SIGNUP_CODE: ${SIGNUP_CODE:-}
+    MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-6}
+  volumes: ["files:/data"]
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: adslab, POSTGRES_DB: adslab, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U adslab"], interval: 5s, timeout: 3s, retries: 20 }
+  migrate:
+    <<: *api
+    restart: "no"
+    command: alembic upgrade head
+    depends_on: { db: { condition: service_healthy } }
+  api:
+    <<: *api
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"], interval: 10s, timeout: 5s, retries: 12 }
+  worker:
+    <<: *api
+    command: python -m app.services.training
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports: ["${WEB_PORT:-3000}:3000"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes: { db: {}, files: {} }
