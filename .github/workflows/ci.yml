@@ -59,7 +59,8 @@ jobs:
       - run: pip install -r requirements.txt pytest playwright && playwright install --with-deps chromium
       - name: Trial mode on an emulated phone
         run: |
-          streamlit run streamlit_app.py --server.port 8501 --server.headless true > st.log 2>&1 &
+          # The database address above belongs to the other job. Without it the app uses trial mode.
+          env -u DATABASE_URL -u SECRET_KEY streamlit run streamlit_app.py --server.port 8501 --server.headless true > st.log 2>&1 &
           timeout 120 sh -c 'until curl -sf localhost:8501/_stcore/health; do sleep 1; done'
           STREAMLIT_URL=http://localhost:8501 pytest -q e2e/test_streamlit.py
       - if: failure()
