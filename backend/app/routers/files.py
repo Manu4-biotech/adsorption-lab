@@ -41,4 +41,4 @@ def remove(id: uuid.UUID, a: Access = Depends(editor)):
     audit(a.db, a.user, a.pid, "delete", "file", id, title=f.filename)
     a.db.delete(f)
     commit(a.db, "This file is the source of other records, so it is kept.")
-    st.storage().path(key).unlink(missing_ok=True)
+    st.storage().delete(key)

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://adslab:adslab@localhost:5432/adslab"
     secret_key: str = ""
     access_token_hours: int = 12
+    storage: str = "disk"  # disk | database (for hosts that erase local files)
     storage_dir: str = "./storage"
     max_upload_mb: int = 25
     cors_origins: str = "http://localhost:3000"

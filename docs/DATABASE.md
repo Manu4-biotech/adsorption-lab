@@ -1,13 +1,13 @@
 # Database
 
-PostgreSQL, 34 tables including Alembic's version table. Definitions: `backend/app/models.py`. Migrations: `backend/migrations/`.
+PostgreSQL, 35 tables including Alembic's version table. Definitions: `backend/app/models.py`. Migrations: `backend/migrations/`.
 
 | Group | Tables |
 |---|---|
 | People | organizations, users, projects, project_members |
 | Materials | pollutants, adsorbents, adsorbent_batches, samples |
 | Experiments | experiments, experiment_conditions, experiment_revisions |
-| Raw data | uploaded_files, data_imports, measurements |
+| Raw data | uploaded_files, file_blobs, data_imports, measurements |
 | Results | calibration_curves, calculations |
 | Literature | papers, paper_pages, literature_values |
 | Characterization | characterizations |

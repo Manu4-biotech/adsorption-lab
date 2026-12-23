@@ -3,7 +3,7 @@ import uuid
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint,
+    Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, String, LargeBinary, Text, UniqueConstraint,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -137,6 +137,13 @@ class UploadedFile(Scoped, Base):
     sha256: Mapped[str] = mapped_column(String(64))
     purpose: Mapped[str] = mapped_column(String(40), default="attachment")
     annotation: Mapped[str] = mapped_column(Text, default="")
+
+
+class FileBlob(Base):
+    """File contents, used only when STORAGE=database."""
+    __tablename__ = "file_blobs"
+    key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 # ---- experiments and raw data ---------------------------------------------

@@ -4,9 +4,16 @@ A research application for adsorption studies: plan experiments, record raw data
 
 - `frontend/`: Next.js, React, TypeScript, Tailwind, Plotly
 - `backend/`: FastAPI, SQLAlchemy, SciPy, scikit-learn, XGBoost, CatBoost, SHAP
+- `streamlit_app.py`, `lab_ui/`: the Streamlit version, using the same backend
 - `e2e/`: browser tests of the whole workflow
 - `docs/`: [user guide](docs/USER_GUIDE.md), [equations](docs/EQUATIONS.md), [database](docs/DATABASE.md), [API](docs/API.md), [deployment](docs/DEPLOYMENT.md), [feature checklist](docs/CHECKLIST.md)
 - `design/`: images of the main screens. The colours, type and components are in the Figma file *Adsorption Lab – App design*.
+
+## Easiest: Streamlit
+
+Runs free on Streamlit Community Cloud, with nothing to install. See [docs/STREAMLIT.md](docs/STREAMLIT.md).
+
+The sections below are for the full web version in `frontend/`.
 
 ## Run with Docker
 

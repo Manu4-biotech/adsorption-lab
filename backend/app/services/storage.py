@@ -10,7 +10,8 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile
 
 from ..config import get_settings
-from ..models import UploadedFile
+from ..db import SessionLocal
+from ..models import FileBlob, UploadedFile
 
 TYPES = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".tif": "image/tiff", ".tiff": "image/tiff",
          ".csv": "text/csv", ".txt": "text/plain", ".dat": "text/plain", ".asc": "text/plain", ".xy": "text/plain", ".jdx": "text/plain",
@@ -39,9 +40,35 @@ class LocalStorage:
     def get(self, key: str) -> bytes:
         return self.path(key).read_bytes()
 
+    def delete(self, key: str) -> None:
+        self.path(key).unlink(missing_ok=True)
 
-def storage() -> LocalStorage:
-    return LocalStorage(get_settings().storage_dir)
+
+class DatabaseStorage:
+    """Keeps files in PostgreSQL, for hosts whose disk is erased on restart."""
+    def put(self, data: bytes, ext: str = "") -> str:
+        key = uuid.uuid4().hex + ext
+        with SessionLocal() as db:
+            db.add(FileBlob(key=key, data=data))
+            db.commit()
+        return key
+
+    def get(self, key: str) -> bytes:
+        with SessionLocal() as db:
+            b = db.get(FileBlob, key)
+        if not b:
+            raise RuntimeError("The stored file is missing.")
+        return b.data
+
+    def delete(self, key: str) -> None:
+        with SessionLocal() as db:
+            db.execute(FileBlob.__table__.delete().where(FileBlob.key == key))
+            db.commit()
+
+
+def storage() -> LocalStorage | DatabaseStorage:
+    s = get_settings()
+    return DatabaseStorage() if s.storage == "database" else LocalStorage(s.storage_dir)
 
 
 def check(filename: str, data: bytes, allowed: set[str] | None = None) -> str:

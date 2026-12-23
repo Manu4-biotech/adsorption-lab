@@ -16,7 +16,16 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING)
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+def driver_url(url: str) -> str:
+    """Accept the plain postgres:// address that hosting providers show."""
+    for p in ("postgresql://", "postgres://"):
+        if url.startswith(p):
+            return "postgresql+psycopg://" + url[len(p):]
+    return url
+
+
+# prepare_threshold=None: server-side prepared statements break behind connection poolers.
+engine = create_engine(driver_url(get_settings().database_url), pool_pre_ping=True, pool_recycle=240, connect_args={"prepare_threshold": None})
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 

@@ -43,6 +43,9 @@
 
 | Suite | Count |
 |---|---|
-| Backend: science, API, access control, data integrity | 137 |
+| Backend: science, API, access control, data integrity | 138 |
 | Frontend components and forms | 18 |
 | Browser workflow, desktop and phone widths | 11 |
+| Streamlit version, on an emulated Android phone | 7 |
+
+The Streamlit version opens all 23 modules. Its phone tests cover the calculator, fitting, statistics, import, training, prediction, creating a validation experiment and report downloads.

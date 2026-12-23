@@ -208,6 +208,14 @@ def test_upload_checks(user, project, name, data, code):
     assert user.post(project + "/files", files={"file": (name, data)}).status_code == code
 
 
+def test_files_can_live_in_the_database(user, project, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "storage", "database")
+    f = ok(user.post(project + "/files", files={"file": ("a.txt", b"hello")}))
+    assert user.get(f"{project}/files/{f['id']}/download").content == b"hello"
+    assert user.delete(f"{project}/files/{f['id']}").status_code == 204
+
+
 def test_uploaded_names_cannot_escape(user, project):
     f = ok(user.post(project + "/files", files={"file": ("../../etc/passwd.txt", b"hello")}))
     assert f["filename"] == "passwd.txt" and "storage_key" not in f

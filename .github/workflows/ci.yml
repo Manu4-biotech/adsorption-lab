@@ -50,3 +50,17 @@ jobs:
           bash deploy/backup.sh || sudo bash deploy/backup.sh
       - if: failure()
         run: docker compose ps -a; docker compose logs --tail 80
+  streamlit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements.txt }
+      - run: pip install -r requirements.txt pytest playwright && playwright install --with-deps chromium
+      - name: Trial mode on an emulated phone
+        run: |
+          streamlit run streamlit_app.py --server.port 8501 --server.headless true > st.log 2>&1 &
+          timeout 120 sh -c 'until curl -sf localhost:8501/_stcore/health; do sleep 1; done'
+          STREAMLIT_URL=http://localhost:8501 pytest -q e2e/test_streamlit.py
+      - if: failure()
+        run: cat st.log
